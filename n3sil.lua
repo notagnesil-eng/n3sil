@@ -1,12 +1,16 @@
--- [[ N3SIL HUB DEEP TEXT REPLACER v2 ]] --
+-- [[ N3SIL HUB DEEP TEXT & IMAGE REPLACER v3 ]] --
 task.spawn(function()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
     local CoreGui = game:GetService("CoreGui")
     local gethui = gethui
     
-    -- Metinleri n3sil hub olarak güncelleyen ana fonksiyon
+    -- [ÖNEMLİ]: Görseli Roblox'a yükledikten sonra gelen ID'yi buraya yazmalısın!
+    local n3sil_Logo_ID = "rbxassetid://1234567890" -- Burayı kendi Asset ID'n ile değiştir
+
+    -- Arayüzü (Metinler ve Görseller) güncelleyen ana fonksiyon
     local function fixUI(obj)
+        -- 1. Metin Değiştirme Mantığı
         if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
             local currentText = obj.Text
             if string.find(string.lower(currentText), "quantum") or string.find(string.lower(currentText), "onyx") then
@@ -20,6 +24,15 @@ task.spawn(function()
                 obj.Text = newText
             end
         end
+        
+        -- 2. Görsel Değiştirme Mantığı (Kuantum Çemberini Yakalar)
+        if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+            local currentImage = obj.Image
+            -- Orijinal hilenin kullandığı logonun ID'sini veya adını içeriyorsa yakala
+            if string.find(string.lower(currentImage), "quantum") or string.find(string.lower(currentImage), "onyx") or string.find(string.lower(obj.Name), "logo") or string.find(string.lower(obj.Name), "icon") then
+                obj.Image = n3sil_Logo_ID
+            end
+        end
     end
 
     -- Bulunabilecek tüm arayüz klasörlerini (CoreGui, PlayerGui, gethui) listele
@@ -27,7 +40,7 @@ task.spawn(function()
     if gethui then pcall(function() table.insert(targets, gethui()) end) end
     if LocalPlayer and LocalPlayer:WaitForChild("PlayerGui", 5) then table.insert(targets, LocalPlayer.PlayerGui) end
 
-    -- Hem mevcut yazıları değiştir hem de yeni açılanları anlık yakala
+    -- Hem mevcut yazıları/görselleri değiştir hem de yeni açılanları anlık yakala
     for _, root in ipairs(targets) do
         root.DescendantAdded:Connect(fixUI)
         for _, descendant in ipairs(root:GetDescendants()) do
@@ -37,6 +50,7 @@ task.spawn(function()
 end)
 
 -- [[ BURADAN SONRASINA HİÇBİR ŞEYİNİ DEĞİŞTİRMEDİĞİN ORİJİNAL QUANTUM KODUNU EKLE ]] --
+
 
 --[[
                             QUANTUM ONYX HUB PROJECT
