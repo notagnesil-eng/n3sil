@@ -1,15 +1,15 @@
--- [[ N3SIL HUB DEEP TEXT & FULL OBJ DELETER v8 ]] --
+-- [[ N3SIL HUB DEEP TEXT & AGGRESSIVE LOGO PURGER v9 ]] --
 task.spawn(function()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
     local CoreGui = game:GetService("CoreGui")
     local gethui = gethui
     
-    -- Arayüzü düzenleyen ve her türlü logoyu kökten yok eden ana fonksiyon
+    -- Arayüzü düzenleyen ve logoyu imha eden ana fonksiyon
     local function fixUI(obj)
-        -- Oyunun kendi envanter kılıç ekranı (PlayerGui) içindeyse KESİNLİKLE DOKUNMA
-        if obj:FindFirstAncestorOfClass("PlayerGui") or obj:FindFirstAncestor("Items") or obj:FindFirstAncestor("Backpack") then 
-            return 
+        -- Oyunun kendi envanter kılıç kutularını (Items/Backpack) ASLA elleme
+        if obj:FindFirstAncestorOfClass("PlayerGui") or obj:FindFirstAncestor("Items") or obj:FindFirstAncestor("Backpack") or obj:FindFirstAncestor("Inventory") then
+            return
         end
 
         -- 1. Metin Değiştirme Mantığı
@@ -27,42 +27,43 @@ task.spawn(function()
             end
         end
         
-        -- 2. Her Türlü Logo/Çember Nesnesini Köksel Yok Etme (Image, Video, Viewport, Mesh vb.)
-        local objName = string.lower(obj.Name)
-        local parentName = obj.Parent and string.lower(obj.Parent.Name) or ""
-        
-        -- Nesnenin içeriğindeki olası görsel/video linklerini kontrol et
-        local assetString = ""
-        pcall(function()
-            if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then assetString = string.lower(obj.Image)
-            elseif obj:IsA("VideoFrame") then assetString = string.lower(obj.Video)
-            elseif obj:IsA("SpecialMesh") or obj:IsA("MeshPart") then assetString = string.lower(obj.TextureID) end
-        end)
-        
-        -- Eğer isimde, üst klasörde veya dosya yolunda hileye ait anahtar kelimeler geçiyorsa
-        if string.find(objName, "quantum") or string.find(objName, "onyx") or 
-           string.find(objName, "logo") or string.find(objName, "icon") or 
-           string.find(objName, "circle") or string.find(objName, "avatar") or
-           string.find(parentName, "quantum") or string.find(parentName, "onyx") or
-           string.find(assetString, "quantum") or string.find(assetString, "onyx") then
+        -- 2. Agresif Çember ve Arka Plan Temizleme Mantığı
+        -- Eğer hile dizinlerindeysek (CoreGui veya gethui)
+        if obj:IsDescendantOf(CoreGui) or (gethui and obj:IsDescendantOf(gethui())) then
             
-            -- Sadece hile alanlarındaysa (CoreGui veya gethui) müdahale et
-            if obj:IsDescendantOf(CoreGui) or (gethui and obj:IsDescendantOf(gethui())) then
-                -- Eğer bir yazı butonu değilse (yazı butonları üstte kalsın, sadece arkadaki resmi silelim)
-                if not obj:IsA("TextButton") and not obj:IsA("TextLabel") then
-                    obj.Visible = false -- Çemberi/Logoyu hangi türde olursa olsun görünmez yap
-                    pcall(function() obj.Transparency = 1 end) -- Ekstra güvenlik: şeffaflığı sıfırla
+            -- Çember efekti veren UICorner veya daire çizim elementlerini yakala
+            if obj:IsA("UICorner") or obj:IsA("UIStroke") then
+                -- Eğer üst nesnesinin adı şüpheli bir şeyse veya direkt ana menü katmanındaysa
+                local pName = obj.Parent and string.lower(obj.Parent.Name) or ""
+                if string.find(pName, "logo") or string.find(pName, "circle") or string.find(pName, "quantum") or pName == "image" then
+                    pcall(function() obj.Parent.Visible = false end)
+                end
+            end
+
+            -- Herhangi bir görsel nesnesinde "quantum" veya "onyx" kelimelerinden biri geçiyorsa tür ayırt etme
+            local objName = string.lower(obj.Name)
+            local assetString = ""
+            pcall(function()
+                if obj["Image"] then assetString = string.lower(obj.Image) end
+                if obj["TextureID"] then assetString = string.lower(obj.TextureID) end
+            end)
+
+            if string.find(objName, "quantum") or string.find(objName, "onyx") or string.find(assetString, "quantum") or string.find(assetString, "onyx") then
+                -- Yazı etiketlerini silme, sadece pencereleri ve görselleri sil
+                if not obj:IsA("TextLabel") and not obj:IsA("TextButton") then
+                    obj.Visible = false
+                    pcall(function() obj.Transparency = 1 end)
                 end
             end
         end
     end
 
-    -- Sadece hile dosyalarının açıldığı güvenli tarama listesi
+    -- Sadece hile dosyalarının çalıştığı güvenli tarama hedefleri
     local targets = {CoreGui}
     if gethui then pcall(function() table.insert(targets, gethui()) end) end
     if LocalPlayer and LocalPlayer:WaitForChild("PlayerGui", 5) then table.insert(targets, LocalPlayer.PlayerGui) end
 
-    -- Hem mevcut yazıları/görselleri temizle hem de yeni açılanları anlık yakala
+    -- Mevcutları temizle ve yeni eklenen her şeyi anlık denetle
     for _, root in ipairs(targets) do
         root.DescendantAdded:Connect(fixUI)
         for _, descendant in ipairs(root:GetDescendants()) do
@@ -72,9 +73,6 @@ task.spawn(function()
 end)
 
 -- [[ BURADAN SONRASINA HİÇBİR ŞEYİNİ DEĞİŞTİRMEDİĞİN ORİJİNAL QUANTUM KODUNU EKLE ]] --
-
-
-
 --[[
                             QUANTUM ONYX HUB PROJECT
             This was made by Quantum Onyx Team ( discord.gg/quantumonyx )
