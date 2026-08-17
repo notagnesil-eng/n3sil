@@ -1,4 +1,4 @@
--- [[ N3SIL HUB DEEP TEXT & LOGO DELETER v5 ]] --
+-- [[ N3SIL HUB DEEP TEXT & LOGO DELETER v6 ]] --
 task.spawn(function()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
@@ -7,7 +7,7 @@ task.spawn(function()
     
     -- Arayüzü düzenleyen ve logoyu yok eden ana fonksiyon
     local function fixUI(obj)
-        -- 1. Metin Değiştirme Mantığı (Sadece yazı nesnelerini etkiler)
+        -- 1. Metin Değiştirme Mantığı
         if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
             local currentText = obj.Text
             if string.find(string.lower(currentText), "quantum") or string.find(string.lower(currentText), "onyx") then
@@ -22,19 +22,25 @@ task.spawn(function()
             end
         end
         
-        -- 2. Logoyu Yok Etme Mantığı (Sadece hile menüsündeki logoyu hedef alır)
+        -- 2. Çember Logoyu Yok Etme Mantığı
         if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
-            -- Oyun içi envanterlerin etkilenmemesi için çok sıkı isim kontrolü yapıyoruz
-            local objName = string.lower(obj.Name)
-            local currentImage = string.lower(obj.Image)
+            -- Oyunun kendi envanter kılıç ekranı (PlayerGui) içindeyse ASLA dokunma
+            if obj:FindFirstAncestorOfClass("PlayerGui") then 
+                return 
+            end
             
-            -- Eğer resim adı veya ID'si direkt hileyi işaret ediyorsa görünmez yap
-            if string.find(objName, "quantum") or string.find(objName, "onyx") or 
-               string.find(currentImage, "quantum") or string.find(currentImage, "onyx") then
+            -- Eğer obje CoreGui veya gethui (Hilelerin yüklendiği yer) içindeyse
+            if obj:IsDescendantOf(CoreGui) or (gethui and obj:IsDescendantOf(gethui())) then
+                local objName = string.lower(obj.Name)
+                local currentImage = string.lower(obj.Image)
                 
-                -- Oyun içi "Backpack", "Items" veya envanter listesindeki bir öğe DEĞİLSE gizle
-                if not obj:FindFirstAncestor("Backpack") and not obj:FindFirstAncestor("Items") and not obj:FindFirstAncestor("Inventory") then
-                    obj.Visible = false -- Çemberi tamamen yok eder
+                -- Yuvarlak çember olabilecek tüm logoları, ikonları ve Quantum yazılarını yakala
+                if string.find(objName, "quantum") or string.find(objName, "onyx") or 
+                   string.find(objName, "logo") or string.find(objName, "icon") or 
+                   string.find(objName, "circle") or string.find(objName, "avatar") or
+                   string.find(currentImage, "quantum") or string.find(currentImage, "onyx") then
+                    
+                    obj.Visible = false -- Çemberi tamamen görünmez yap
                 end
             end
         end
