@@ -1,16 +1,13 @@
--- [[ N3SIL HUB DEEP TEXT & IMAGE REPLACER v4 ]] --
+-- [[ N3SIL HUB DEEP TEXT & LOGO DELETER v5 ]] --
 task.spawn(function()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
     local CoreGui = game:GetService("CoreGui")
     local gethui = gethui
     
-    -- Verdiğin güncel Asset ID entegre edildi
-    local n3sil_Logo_ID = "rbxassetid://91235948563342"
-
-    -- Arayüzü (Metinler ve Görseller) güncelleyen ana fonksiyon
+    -- Arayüzü düzenleyen ve logoyu yok eden ana fonksiyon
     local function fixUI(obj)
-        -- 1. Metin Değiştirme Mantığı
+        -- 1. Metin Değiştirme Mantığı (Sadece yazı nesnelerini etkiler)
         if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
             local currentText = obj.Text
             if string.find(string.lower(currentText), "quantum") or string.find(string.lower(currentText), "onyx") then
@@ -25,12 +22,20 @@ task.spawn(function()
             end
         end
         
-        -- 2. Görsel Değiştirme Mantığı (Kuantum Çemberini Yakalar)
+        -- 2. Logoyu Yok Etme Mantığı (Sadece hile menüsündeki logoyu hedef alır)
         if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
-            local currentImage = obj.Image
-            -- Orijinal hilenin kullandığı logonun ID'sini veya adını içeriyorsa yakala
-            if string.find(string.lower(currentImage), "quantum") or string.find(string.lower(currentImage), "onyx") or string.find(string.lower(obj.Name), "logo") or string.find(string.lower(obj.Name), "icon") then
-                obj.Image = n3sil_Logo_ID
+            -- Oyun içi envanterlerin etkilenmemesi için çok sıkı isim kontrolü yapıyoruz
+            local objName = string.lower(obj.Name)
+            local currentImage = string.lower(obj.Image)
+            
+            -- Eğer resim adı veya ID'si direkt hileyi işaret ediyorsa görünmez yap
+            if string.find(objName, "quantum") or string.find(objName, "onyx") or 
+               string.find(currentImage, "quantum") or string.find(currentImage, "onyx") then
+                
+                -- Oyun içi "Backpack", "Items" veya envanter listesindeki bir öğe DEĞİLSE gizle
+                if not obj:FindFirstAncestor("Backpack") and not obj:FindFirstAncestor("Items") and not obj:FindFirstAncestor("Inventory") then
+                    obj.Visible = false -- Çemberi tamamen yok eder
+                end
             end
         end
     end
@@ -40,7 +45,7 @@ task.spawn(function()
     if gethui then pcall(function() table.insert(targets, gethui()) end) end
     if LocalPlayer and LocalPlayer:WaitForChild("PlayerGui", 5) then table.insert(targets, LocalPlayer.PlayerGui) end
 
-    -- Hem mevcut yazıları/görselleri değiştir hem de yeni açılanları anlık yakala
+    -- Hem mevcut yazıları/görselleri temizle hem de yeni açılanları anlık yakala
     for _, root in ipairs(targets) do
         root.DescendantAdded:Connect(fixUI)
         for _, descendant in ipairs(root:GetDescendants()) do
