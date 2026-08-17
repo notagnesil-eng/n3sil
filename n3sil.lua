@@ -1,12 +1,17 @@
--- [[ N3SIL HUB DEEP TEXT & SMART LOGO DELETER v7 ]] --
+-- [[ N3SIL HUB DEEP TEXT & FULL OBJ DELETER v8 ]] --
 task.spawn(function()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
     local CoreGui = game:GetService("CoreGui")
     local gethui = gethui
     
-    -- Arayüzü düzenleyen ve logoyu yok eden ana fonksiyon
+    -- Arayüzü düzenleyen ve her türlü logoyu kökten yok eden ana fonksiyon
     local function fixUI(obj)
+        -- Oyunun kendi envanter kılıç ekranı (PlayerGui) içindeyse KESİNLİKLE DOKUNMA
+        if obj:FindFirstAncestorOfClass("PlayerGui") or obj:FindFirstAncestor("Items") or obj:FindFirstAncestor("Backpack") then 
+            return 
+        end
+
         -- 1. Metin Değiştirme Mantığı
         if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
             local currentText = obj.Text
@@ -22,31 +27,37 @@ task.spawn(function()
             end
         end
         
-        -- 2. Akıllı Çember Yok Etme Mantığı (Boyut Kontrollü)
-        if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
-            -- Blox Fruits oyun içi envanter kılıç kutularını (Items/Backpack) kesinlikle koru
-            if obj:FindFirstAncestor("Items") or obj:FindFirstAncestor("Backpack") or obj:FindFirstAncestor("Inventory") then
-                return
-            end
+        -- 2. Her Türlü Logo/Çember Nesnesini Köksel Yok Etme (Image, Video, Viewport, Mesh vb.)
+        local objName = string.lower(obj.Name)
+        local parentName = obj.Parent and string.lower(obj.Parent.Name) or ""
+        
+        -- Nesnenin içeriğindeki olası görsel/video linklerini kontrol et
+        local assetString = ""
+        pcall(function()
+            if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then assetString = string.lower(obj.Image)
+            elseif obj:IsA("VideoFrame") then assetString = string.lower(obj.Video)
+            elseif obj:IsA("SpecialMesh") or obj:IsA("MeshPart") then assetString = string.lower(obj.TextureID) end
+        end)
+        
+        -- Eğer isimde, üst klasörde veya dosya yolunda hileye ait anahtar kelimeler geçiyorsa
+        if string.find(objName, "quantum") or string.find(objName, "onyx") or 
+           string.find(objName, "logo") or string.find(objName, "icon") or 
+           string.find(objName, "circle") or string.find(objName, "avatar") or
+           string.find(parentName, "quantum") or string.find(parentName, "onyx") or
+           string.find(assetString, "quantum") or string.find(assetString, "onyx") then
             
-            -- Görselin ekrandaki piksel boyutlarını alıyoruz
-            local size = obj.AbsoluteSize
-            
-            -- Eğer görsel tam bir kareyse (Çemberler her zaman tam karedir, örn: 80x80)
-            -- Ve çok küçük bir ikon değilse (büyüklüğü 30 pikselden büyükse)
-            if size.X == size.Y and size.X > 30 then
-                
-                -- Son bir güvenlik önlemi: Kılıç ikonları genellikle kare olabilir, 
-                -- hile menüsü dışındaki oyun içi butonları engellemek için isim kontrolü
-                local parentName = obj.Parent and string.lower(obj.Parent.Name) or ""
-                if not string.find(parentName, "slot") and not string.find(parentName, "grid") then
-                    obj.Visible = false -- Çemberi kesin olarak yok eder
+            -- Sadece hile alanlarındaysa (CoreGui veya gethui) müdahale et
+            if obj:IsDescendantOf(CoreGui) or (gethui and obj:IsDescendantOf(gethui())) then
+                -- Eğer bir yazı butonu değilse (yazı butonları üstte kalsın, sadece arkadaki resmi silelim)
+                if not obj:IsA("TextButton") and not obj:IsA("TextLabel") then
+                    obj.Visible = false -- Çemberi/Logoyu hangi türde olursa olsun görünmez yap
+                    pcall(function() obj.Transparency = 1 end) -- Ekstra güvenlik: şeffaflığı sıfırla
                 end
             end
         end
     end
 
-    -- Bulunabilecek tüm arayüz klasörlerini listele
+    -- Sadece hile dosyalarının açıldığı güvenli tarama listesi
     local targets = {CoreGui}
     if gethui then pcall(function() table.insert(targets, gethui()) end) end
     if LocalPlayer and LocalPlayer:WaitForChild("PlayerGui", 5) then table.insert(targets, LocalPlayer.PlayerGui) end
@@ -61,6 +72,7 @@ task.spawn(function()
 end)
 
 -- [[ BURADAN SONRASINA HİÇBİR ŞEYİNİ DEĞİŞTİRMEDİĞİN ORİJİNAL QUANTUM KODUNU EKLE ]] --
+
 
 
 --[[
