@@ -1,12 +1,12 @@
--- [[ N3SIL HUB DEEP TEXT & IMAGE REPLACER v3 ]] --
+-- [[ N3SIL HUB DEEP TEXT & IMAGE REPLACER v4 ]] --
 task.spawn(function()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
     local CoreGui = game:GetService("CoreGui")
     local gethui = gethui
     
-    -- [ÖNEMLİ]: Görseli Roblox'a yükledikten sonra gelen ID'yi buraya yazmalısın!
-    local n3sil_Logo_ID = "rbxassetid://1234567890" -- Burayı kendi Asset ID'n ile değiştir
+    -- Verdiğin güncel Asset ID entegre edildi
+    local n3sil_Logo_ID = "rbxassetid://91235948563342"
 
     -- Arayüzü (Metinler ve Görseller) güncelleyen ana fonksiyon
     local function fixUI(obj)
@@ -50,6 +50,7 @@ task.spawn(function()
 end)
 
 -- [[ BURADAN SONRASINA HİÇBİR ŞEYİNİ DEĞİŞTİRMEDİĞİN ORİJİNAL QUANTUM KODUNU EKLE ]] --
+
 
 
 --[[
