@@ -1,4 +1,4 @@
--- [[ N3SIL HUB DEEP TEXT & LOGO DELETER v6 ]] --
+-- [[ N3SIL HUB DEEP TEXT & SMART LOGO DELETER v7 ]] --
 task.spawn(function()
     local Players = game:GetService("Players")
     local LocalPlayer = Players.LocalPlayer
@@ -22,31 +22,31 @@ task.spawn(function()
             end
         end
         
-        -- 2. Çember Logoyu Yok Etme Mantığı
+        -- 2. Akıllı Çember Yok Etme Mantığı (Boyut Kontrollü)
         if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
-            -- Oyunun kendi envanter kılıç ekranı (PlayerGui) içindeyse ASLA dokunma
-            if obj:FindFirstAncestorOfClass("PlayerGui") then 
-                return 
+            -- Blox Fruits oyun içi envanter kılıç kutularını (Items/Backpack) kesinlikle koru
+            if obj:FindFirstAncestor("Items") or obj:FindFirstAncestor("Backpack") or obj:FindFirstAncestor("Inventory") then
+                return
             end
             
-            -- Eğer obje CoreGui veya gethui (Hilelerin yüklendiği yer) içindeyse
-            if obj:IsDescendantOf(CoreGui) or (gethui and obj:IsDescendantOf(gethui())) then
-                local objName = string.lower(obj.Name)
-                local currentImage = string.lower(obj.Image)
+            -- Görselin ekrandaki piksel boyutlarını alıyoruz
+            local size = obj.AbsoluteSize
+            
+            -- Eğer görsel tam bir kareyse (Çemberler her zaman tam karedir, örn: 80x80)
+            -- Ve çok küçük bir ikon değilse (büyüklüğü 30 pikselden büyükse)
+            if size.X == size.Y and size.X > 30 then
                 
-                -- Yuvarlak çember olabilecek tüm logoları, ikonları ve Quantum yazılarını yakala
-                if string.find(objName, "quantum") or string.find(objName, "onyx") or 
-                   string.find(objName, "logo") or string.find(objName, "icon") or 
-                   string.find(objName, "circle") or string.find(objName, "avatar") or
-                   string.find(currentImage, "quantum") or string.find(currentImage, "onyx") then
-                    
-                    obj.Visible = false -- Çemberi tamamen görünmez yap
+                -- Son bir güvenlik önlemi: Kılıç ikonları genellikle kare olabilir, 
+                -- hile menüsü dışındaki oyun içi butonları engellemek için isim kontrolü
+                local parentName = obj.Parent and string.lower(obj.Parent.Name) or ""
+                if not string.find(parentName, "slot") and not string.find(parentName, "grid") then
+                    obj.Visible = false -- Çemberi kesin olarak yok eder
                 end
             end
         end
     end
 
-    -- Bulunabilecek tüm arayüz klasörlerini (CoreGui, PlayerGui, gethui) listele
+    -- Bulunabilecek tüm arayüz klasörlerini listele
     local targets = {CoreGui}
     if gethui then pcall(function() table.insert(targets, gethui()) end) end
     if LocalPlayer and LocalPlayer:WaitForChild("PlayerGui", 5) then table.insert(targets, LocalPlayer.PlayerGui) end
@@ -61,7 +61,6 @@ task.spawn(function()
 end)
 
 -- [[ BURADAN SONRASINA HİÇBİR ŞEYİNİ DEĞİŞTİRMEDİĞİN ORİJİNAL QUANTUM KODUNU EKLE ]] --
-
 
 
 --[[
